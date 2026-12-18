@@ -10,7 +10,7 @@ from ..services.cache_service import (
     get_cache_key, get_problem_cache_key,
     get_cached_response, set_cached_response, increment_usage
 )
-from ..services.mistral_service import generate_playbook, extract_context_from_text
+from ..services.groq_service import generate_playbook, extract_context_from_text
 from ..services.rag_service import get_rag_service
 from ..services.youtube_service import search_videos
 from ..data.mock_db import save_sos, update_sos_success, get_sos_history
@@ -162,7 +162,7 @@ async def submit_sos(
             similar_solutions=[{"id": s["id"], "problem": s["problem"], "success_rate": s.get("success_rate", 0.8)} for s in similar[:3]]
         )
     
-    # Generate new playbook with Gemini
+    # Generate new playbook with Groq
     playbook_data = await generate_playbook(
         problem=query_text,
         grade=context.grade or 3,

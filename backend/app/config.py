@@ -13,7 +13,8 @@ class Settings(BaseSettings):
     
     # API Keys
     gemini_api_key: str = ""
-    mistral_api_key: str = ""
+    groq_api_key: str = ""
+    groq_model: str = "llama-3.3-70b-versatile"
     youtube_api_key: str = ""
     
     # Redis

@@ -16,7 +16,7 @@ async def lifespan(app: FastAPI):
     # Startup
     print(f"🚀 Starting {settings.app_name}")
     print(f"📦 Redis available: {is_cache_available()}")
-    print(f"🔑 Gemini configured: {bool(settings.gemini_api_key)}")
+    print(f"🔑 Groq configured: {bool(settings.groq_api_key)}")
     print(f"🎬 YouTube configured: {bool(settings.youtube_api_key)}")
     yield
     # Shutdown
@@ -57,7 +57,7 @@ async def root():
         "status": "running",
         "features": {
             "redis_cache": is_cache_available(),
-            "ai_enabled": bool(settings.gemini_api_key),
+            "ai_enabled": bool(settings.groq_api_key),
             "video_search": bool(settings.youtube_api_key)
         }
     }
@@ -69,5 +69,5 @@ async def health_check():
     return {
         "status": "healthy",
         "redis": is_cache_available(),
-        "gemini": bool(settings.gemini_api_key)
+        "groq": bool(settings.groq_api_key)
     }
