@@ -1,306 +1,149 @@
-# 🎯 SAHAYAK AI - Just-In-Time Classroom Coaching Engine
+# SAHAYAK AI
 
-<div align="center">
+A classroom-support prototype that helps teachers turn a teaching difficulty into a practical activity, suggested dialogue, classroom-management tips, and a quick understanding check.
 
-![SAHAYAK AI](https://img.shields.io/badge/SAHAYAK-AI%20Teaching%20Assistant-6366f1?style=for-the-badge&logo=robot&logoColor=white)
-![React](https://img.shields.io/badge/React-18.x-61DAFB?style=flat-square&logo=react)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?style=flat-square&logo=fastapi)
-![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-4285F4?style=flat-square&logo=google)
-![PWA](https://img.shields.io/badge/PWA-Offline%20First-5A0FC8?style=flat-square&logo=pwa)
+Built for the Shikshalokam Hackathon 2026 Finals. The repository demonstrates a React interface, a FastAPI backend, Groq-powered playbook generation, and cached teaching resources.
 
-**Empowering 9.5 Million Government School Teachers with AI-Powered Real-Time Support**
+## What you can explore
 
-[🚀 Quick Start](#-quick-start) | [📖 Features](#-key-innovations) | [🏗️ Architecture](#️-system-architecture) | [🎬 Demo](#-demo-flow-5-minutes)
+- **Teacher workspace:** submit classroom questions, browse quick fixes, view teaching playbooks and mind maps, and review SOS history.
+- **CRP and DIET dashboards:** explore cluster- and district-level views using demonstration data.
+- **Language support:** Hindi, Kannada, and English interface resources; browser speech features depend on device and language availability.
+- **Offline support:** service-worker and IndexedDB caching for previously available content. New AI responses require connectivity.
+- **Resource retrieval:** keyword-ranked teaching quick fixes and NCERT references, with optional YouTube search.
+- **SDK examples:** JavaScript and Python clients in [sdk/](sdk/).
 
-</div>
+## Architecture and engineering decisions
 
----
+| Component | Implementation | Purpose |
+| --- | --- | --- |
+| Web interface | React 18, Vite, Tailwind CSS, Recharts | Role-based workflows and visual teaching aids |
+| API | FastAPI and Pydantic | Request validation and application endpoints |
+| Authentication | JWT with demonstration accounts | Session handling for the prototype |
+| Generation | Groq chat completions through asynchronous HTTPX | Context extraction and structured playbooks |
+| Retrieval | Local JSON resources with keyword scoring | Reuse relevant teaching material before generation |
+| Server cache | Optional Redis with time-to-live entries | Reuse generated responses |
+| Browser storage | IndexedDB and service worker | Access previously cached content |
+| Application data | In-memory mock database | Reproducible demonstration scenarios |
 
-## 🌟 The Problem We Solve
+For an SOS request, the backend extracts teaching context, checks the response cache, and searches local quick fixes. A sufficiently relevant quick fix is reused; otherwise, Groq generates a playbook. The response is enriched with references and video resources. If generation is unavailable, the service returns a template fallback.
 
-> **"A teacher in rural Karnataka struggles to explain fractions to 45 students with just a blackboard, no internet, and 30 minutes left in the period."**
+The active SOS route uses [groq_service.py](backend/app/services/groq_service.py). The former Mistral module is a compatibility wrapper; the older Gemini implementation remains separate.
 
-Indian government schools face critical challenges:
-- 📵 **Limited Connectivity** - 60% schools lack reliable internet
-- 👩‍🏫 **Undertrained Teachers** - Many first-generation teachers need real-time guidance
-- 📚 **Resource Scarcity** - No access to quality teaching materials
-- ⏰ **Time Pressure** - Need solutions in seconds, not hours
+## Local setup
 
-## 💡 Our Solution: SAHAYAK AI
+Use Python 3.11 and Node.js 22 as a starting environment for the project's existing dependencies. A full clean-install compatibility matrix has not yet been established.
 
-SAHAYAK (सहायक = "Helper" in Hindi) is a **voice-first, offline-first Progressive Web App** that provides:
-
-```
-🎤 Voice Input → 🧠 AI Processing → 📋 Teaching Playbook → 🎬 Video Resources
-     (Hindi)         (< 3 sec)         (Step-by-step)       (Curated NCERT)
-```
-
----
-
-## 🚀 Key Innovations
-
-### 1. 🔮 Speculative Knowledge Distillation (SKD)
-**Industry-First Feature** - Pre-caches tomorrow's curriculum content using NCERT syllabus mapping
-
-```javascript
-// AI predicts what teacher will teach tomorrow
-const tomorrowTopics = await predictFromCurriculum(teacherSchedule);
-// Pre-generates playbooks while teacher sleeps
-await cachePlaybooksForTopics(tomorrowTopics);
-// Morning: Instant responses, zero latency!
-```
-
-### 2. 🗺️ Interactive Mind-Map Playbooks
-Visual, tap-to-speak teaching guides with 4 branches:
-- 💬 **What to Say** - Exact dialogue for the teacher
-- 🎮 **Activity** - Hands-on classroom exercise
-- 👁️ **Class Management** - Handle large classes
-- ✅ **Quick Check** - 30-second assessment
-
-### 3. 📊 Three-Tier Analytics Dashboard
-
-| Role | Dashboard | Key Insights |
-|------|-----------|--------------|
-| 👩‍🏫 **Teacher** | Personal SOS history, success rate, upcoming topics | Self-improvement tracking |
-| 👨‍💼 **CRP** | Cluster health, teacher readiness, visit planner | Targeted school visits |
-| 🏛️ **DIET** | District gaps, training needs, impact predictor | Policy decisions |
-
-### 4. 🆘 Multi-Modal SOS System
-- **Voice Input** - Speak in Hindi/Kannada/English
-- **Quick Fixes** - 50+ pre-cached common solutions
-- **Deep AI** - Gemini-powered custom playbooks
-- **Fallback Chain** - Cache → RAG → AI → Offline Bundle
-
----
-
-## 🏗️ System Architecture
-
-```
-┌──────────────────────────────────────────────────────────────────────────┐
-│                           SAHAYAK AI ARCHITECTURE                         │
-├──────────────────────────────────────────────────────────────────────────┤
-│                                                                          │
-│  ┌─────────────────────────────────────────────────────────────────┐    │
-│  │                         FRONTEND (React PWA)                      │    │
-│  │  ┌───────────┐  ┌───────────┐  ┌───────────┐  ┌───────────┐     │    │
-│  │  │  Teacher  │  │    CRP    │  │   DIET    │  │    SDK    │     │    │
-│  │  │ Dashboard │  │ Dashboard │  │ Dashboard │  │   Demo    │     │    │
-│  │  └─────┬─────┘  └─────┬─────┘  └─────┬─────┘  └─────┬─────┘     │    │
-│  │        │              │              │              │            │    │
-│  │  ┌─────▼──────────────▼──────────────▼──────────────▼─────┐     │    │
-│  │  │              SERVICE LAYER (Offline-First)              │     │    │
-│  │  │  • IndexedDB Cache  • Service Worker  • Speech API      │     │    │
-│  │  └──────────────────────────┬─────────────────────────────┘     │    │
-│  └─────────────────────────────┼───────────────────────────────────┘    │
-│                                │                                         │
-│  ┌─────────────────────────────▼───────────────────────────────────┐    │
-│  │                      BACKEND (FastAPI)                           │    │
-│  │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐        │    │
-│  │  │   SOS    │  │Dashboard │  │   Auth   │  │ Collective│        │    │
-│  │  │  Routes  │  │  Routes  │  │  Routes  │  │  Routes  │        │    │
-│  │  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘        │    │
-│  │       │             │             │             │               │    │
-│  │  ┌────▼─────────────▼─────────────▼─────────────▼────┐         │    │
-│  │  │                  SERVICE LAYER                     │         │    │
-│  │  │  • Gemini AI  • RAG Search  • YouTube  • SMS      │         │    │
-│  │  └─────────────────────────┬──────────────────────────┘         │    │
-│  └────────────────────────────┼────────────────────────────────────┘    │
-│                               │                                          │
-│  ┌────────────────────────────▼────────────────────────────────────┐    │
-│  │                     EXTERNAL SERVICES                            │    │
-│  │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐        │    │
-│  │  │  Redis   │  │  Gemini  │  │ YouTube  │  │   NCERT  │        │    │
-│  │  │  Cache   │  │  2.5 AI  │  │   API    │  │   Data   │        │    │
-│  │  └──────────┘  └──────────┘  └──────────┘  └──────────┘        │    │
-│  └─────────────────────────────────────────────────────────────────┘    │
-│                                                                          │
-└──────────────────────────────────────────────────────────────────────────┘
-```
-
----
-
-## 🎮 Quick Start
-
-### Prerequisites
-- Python 3.10+
-- Node.js 18+
-- Redis (or Memurai on Windows)
-
-### 1️⃣ Clone & Setup Backend
+### 1. Clone and configure
 
 ```bash
 git clone https://github.com/nischala755/sahayak_ai_final.git
-cd sahayak_ai_final/backend
-pip install -r requirements.txt
-
-# Create .env file
-echo "GEMINI_API_KEY=your_key_here" > .env
-echo "MISTRAL_API_KEY=your_mistral_key" >> .env
-echo "JWT_SECRET=sahayak_secret_2026" >> .env
-
-# Start server
-uvicorn app.main:app --reload --port 8000
+cd sahayak_ai_final
 ```
 
-### 2️⃣ Setup Frontend
+Copy the root `.env.example` to `.env` and fill in your local values. The backend loads **the repository-root `.env`**, not `backend/.env`.
+
+| Variable | Purpose |
+| --- | --- |
+| `GROQ_API_KEY` | Enables live Groq generation; leave empty to use fallback responses |
+| `GROQ_MODEL` | Model identifier; defaults to `llama-3.3-70b-versatile` |
+| `JWT_SECRET` | Set to a randomly generated secret for your environment |
+| `REDIS_URL` | Optional Redis connection; defaults to `redis://localhost:6379` |
+| `YOUTUBE_API_KEY` | Optional live video search |
+| `DEBUG` | Application setting; set to `false` for a hosted demo |
+
+Generate a JWT secret locally with:
 
 ```bash
-cd ../frontend
-npm install
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Keep API keys in the root `.env` locally or in the hosting provider's environment variables. Frontend variables and Git commits must not contain live credentials.
+
+### 2. Start the backend
+
+Create a virtual environment in the repository root:
+
+```bash
+python -m venv .venv
+```
+
+Activate it with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS/Linux, then run:
+
+```bash
+python -m pip install -r backend/requirements.txt
+cd backend
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+API documentation: [localhost:8000/docs](http://localhost:8000/docs). Health endpoint: [localhost:8000/health](http://localhost:8000/health).
+
+### 3. Start the frontend
+
+In a second terminal, from the repository root:
+
+```bash
+cd frontend
+npm ci
 npm run dev
 ```
 
-### 3️⃣ Access the App
+Open [localhost:5173](http://localhost:5173). Vite forwards `/api` requests to the local backend.
 
-🌐 Open **http://localhost:5173**
+## Try the demo
 
----
+These accounts are intentionally public demonstration accounts. Use synthetic classroom scenarios only.
 
-## 🔑 Demo Credentials
+| Role | Username | Password |
+| --- | --- | --- |
+| Teacher | `priya` | `demo123` |
+| CRP | `amit` | `demo123` |
+| DIET | `rekha` | `demo123` |
 
-| Role | Username | Password | Persona |
-|:----:|:--------:|:--------:|:--------|
-| 👩‍🏫 | `priya` | `demo123` | **Priya Sharma** - Grade 3-4 Teacher, Rampur |
-| 👨‍💼 | `amit` | `demo123` | **Amit Verma** - CRP, Lakhanpur Cluster |
-| 🏛️ | `rekha` | `demo123` | **Dr. Rekha Singh** - DIET Officer, Belgavi |
+1. Sign in as the teacher and browse a quick fix.
+2. Submit a classroom question with a grade, subject, and preferred language.
+3. Explore the playbook and mind map.
+4. Switch roles to explore the cluster and district dashboards.
 
----
+See [PRESENTATION.md](PRESENTATION.md) for a concise walkthrough.
 
-## 🎬 Demo Flow (5 Minutes)
+## Repository guide
 
-### Act 1: Teacher SOS (2 min)
-```
-1. Login as Priya (Teacher)
-2. Click "Ask SAHAYAK" 
-3. Voice: "Students don't understand fractions"
-4. See AI generate playbook in real-time
-5. Click "🧠 Show Mind Map" - Interactive visual
-6. Tap any branch to hear it spoken aloud
-7. Give feedback (👍 Helped)
-```
+| Path | Contents |
+| --- | --- |
+| [backend/app/routes/](backend/app/routes/) | Authentication, SOS, dashboard, video, and collective-solution endpoints |
+| [backend/app/services/](backend/app/services/) | Generation, retrieval, cache, and resource integrations |
+| [backend/app/models/](backend/app/models/) | Pydantic request and response models |
+| [backend/app/data/](backend/app/data/) | Demonstration records and teaching resources |
+| [frontend/src/pages/](frontend/src/pages/) | Login and role-based dashboards |
+| [frontend/src/components/](frontend/src/components/) | Shared UI and teacher tools |
+| [frontend/src/services/](frontend/src/services/) | API client and browser storage |
+| [sdk/](sdk/) | Example client integrations |
+| [scripts/](scripts/) | Content-maintenance utilities |
 
-### Act 2: CRP Insights (1.5 min)
-```
-1. Switch to Amit (CRP)
-2. Show Cluster Overview analytics
-3. Click "🗺️ Visit Planner" tab
-4. See AI-optimized school visit schedule
-5. Note: "Visit Priya's school - Fractions support needed"
-```
+## Current scope and limitations
 
-### Act 3: DIET Strategy (1.5 min)
-```
-1. Switch to Rekha (DIET)
-2. Show Learning Gap Analysis chart
-3. Click "🔮 Impact Predictor" tab
-4. See training ROI predictions
-5. "₹50K training → 25% improvement in 45 teachers"
-```
+This is a portfolio and hackathon prototype, not a production school-information system.
 
----
+- Dashboard statistics and impact projections are demonstration data, not outcomes from a field study.
+- Retrieval uses keyword matching; an embedding-based vector retrieval pipeline is not implemented.
+- Application records use an in-memory store and are not durable across backend restarts.
+- Demo authentication accepts a shared password. Production use requires replacing demo authentication and reviewing authorization, rate limits, and CORS.
+- Cached content can support limited offline use; fresh generation and external search require network access.
+- AI responses need teacher review. Language quality and learning outcomes have not been systematically evaluated.
+- There is no verified public deployment link yet.
 
-## 📊 Impact Metrics
+The Groq migration was checked for Python syntax, missing-key fallbacks, keyword context extraction, and mocked generation with a Kannada prompt. Live Groq requests, a complete application test suite, and hosted end-to-end verification remain pending.
 
-| Metric | Before | After SAHAYAK |
-|--------|--------|---------------|
-| Response Time | 2+ days | **< 3 seconds** |
-| Teacher Confidence | 45% | **78%** |
-| Resource Access | 12% | **94%** |
-| Training Efficiency | - | **40% cost reduction** |
+## Deployment notes
 
----
+The frontend currently uses same-origin `/api` URLs. A hosted deployment must proxy those paths to FastAPI or deliberately configure a backend URL in the frontend. Setting a frontend environment variable alone does not currently change the API client.
 
-## 🛠️ Tech Stack
+For a Render backend service, use `backend` as the root directory, `pip install -r requirements.txt` as the build command, and `uvicorn app.main:app --host 0.0.0.0 --port $PORT` as the start command. Configure secrets on Render and use `/health` as the health-check path. Frontend hosting and API routing still need to be configured and verified together.
 
-| Layer | Technology | Purpose |
-|-------|------------|---------|
-| **Frontend** | React 18, Vite, TailwindCSS | Mobile-first PWA |
-| **State** | React Context, Custom Hooks | Offline-first state |
-| **Charts** | Recharts | Beautiful analytics |
-| **Backend** | FastAPI, Pydantic | High-performance API |
-| **AI** | Google Gemini 2.5 Flash + Mistral | Playbook generation |
-| **Cache** | Redis + IndexedDB | Multi-tier caching |
-| **Speech** | Web Speech API | Voice I/O |
-| **PWA** | Service Worker, Manifest | Offline capability |
+## Next steps
 
----
-
-## 📁 Project Structure
-
-```
-sahayak_ai_final/
-├── 📁 backend/
-│   ├── 📁 app/
-│   │   ├── 📁 routes/          # API endpoints
-│   │   │   ├── auth.py         # JWT authentication
-│   │   │   ├── sos.py          # SOS & playbook generation
-│   │   │   ├── dashboard.py    # Role-based dashboards
-│   │   │   └── collective.py   # Shared solutions
-│   │   ├── 📁 services/
-│   │   │   ├── gemini_service.py   # AI integration
-│   │   │   ├── rag_service.py      # NCERT search
-│   │   │   ├── youtube_service.py  # Video curation
-│   │   │   └── cache_service.py    # Redis layer
-│   │   ├── 📁 models/          # Pydantic schemas
-│   │   └── 📁 data/            # Mock DB & NCERT refs
-│   └── requirements.txt
-│
-├── 📁 frontend/
-│   ├── 📁 src/
-│   │   ├── 📁 pages/           # Role dashboards
-│   │   ├── 📁 components/
-│   │   │   ├── 📁 teacher/     # SOS, MindMap, QuickFixes
-│   │   │   └── 📁 common/      # Shared components
-│   │   ├── 📁 services/        # API & offline storage
-│   │   ├── 📁 hooks/           # useOffline, useSpeech
-│   │   └── 📁 contexts/        # Language context
-│   └── 📁 public/              # PWA manifest
-│
-├── 📁 sdk/                     # Embeddable SDK
-│   ├── sahayak_sdk.py          # Python SDK
-│   └── sahayak-sdk.js          # JavaScript SDK
-│
-└── 📄 PRESENTATION.md          # Demo script
-```
-
----
-
-## 🌍 Multi-Language Support
-
-| Language | Voice Input | UI | TTS Output |
-|----------|-------------|-----|------------|
-| 🇮🇳 Hindi | ✅ | ✅ | ✅ |
-| 🇮🇳 Kannada | ✅ | ✅ | ✅ |
-| 🇬🇧 English | ✅ | ✅ | ✅ |
-
----
-
-## 🔮 Future Roadmap
-
-- [ ] **WhatsApp Integration** - SOS via WhatsApp messages
-- [ ] **Vernacular Expansion** - Tamil, Telugu, Marathi
-- [ ] **Student App** - Peer learning features
-- [ ] **Hardware Kit** - Offline Raspberry Pi bundle
-- [ ] **Government Integration** - Diksha/NDEAR APIs
-
----
-
-## 👥 Team
-
-Built with ❤️ for **Shikshalokam Hackathon 2026 Finals**
-
----
-
-## 📄 License
-
-MIT License - Free for educational use
-
----
-
-<div align="center">
-
-**🙏 सहायक - हर शिक्षक का साथी**
-
-*"Every teacher deserves a helping hand"*
-
-</div>
+- Complete and verify the hosted demo.
+- Add durable storage and production authentication.
+- Add integration tests for login, SOS generation, and fallback behavior.
+- Evaluate retrieval quality and multilingual outputs with documented test cases.
